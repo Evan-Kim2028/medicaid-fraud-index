@@ -1,0 +1,18 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.venv
+*.csv
+*.zip
+*.parquet
+*.json
+*.ndjson
+/.uv/
+data/
+
+# Virtual environments
+.venv
