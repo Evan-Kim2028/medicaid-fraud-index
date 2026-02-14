@@ -7,6 +7,7 @@ import argparse
 import json
 import subprocess
 import sys
+from decimal import Decimal
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -49,9 +50,22 @@ def safe_git_commit() -> str | None:
         return None
 
 
-def safe_scalar(con: duckdb.DuckDBPyConnection, query: str) -> float | int | None:
+def coerce_json_scalar(value: object) -> object:
+    if value is None:
+        return None
+    if isinstance(value, (str, int, float, bool)):
+        return value
+    if isinstance(value, Decimal):
+        return float(value)
+    if hasattr(value, "isoformat"):
+        return value.isoformat()
+    return str(value)
+
+
+def safe_scalar(con: duckdb.DuckDBPyConnection, query: str) -> object:
     try:
-        return con.execute(query).fetchone()[0]
+        value = con.execute(query).fetchone()[0]
+        return coerce_json_scalar(value)
     except Exception:
         return None
 
